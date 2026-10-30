@@ -1,7 +1,7 @@
 # Create EC2 Instances in the Public Subnet
 resource "aws_instance" "my-ec2-vm" {
-  ami = data.aws_ami.amzlinux.id
-  #ami                    = "ami-0b0ea68c435eb488d"
+ # ami = data.aws_ami.amzlinux.id
+  ami                    = "ami-06aad1f84b1a6bce9"
   instance_type          = each.value.type
   key_name               = aws_key_pair.my-key.key_name
   vpc_security_group_ids = [aws_security_group.vpc-ssh.id, aws_security_group.vpc-web.id]

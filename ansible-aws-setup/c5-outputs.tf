@@ -20,8 +20,7 @@ output "ec2_publicdns" {
 
 
 output "ami_id" {
-  value = data.aws_ami.amzlinux.id
-
+  value = aws_instance.my-ec2-vm["0"].ami
 }
 
 # output "cidr_blocks_debug" {
