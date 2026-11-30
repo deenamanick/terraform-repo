@@ -1,0 +1,70 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+# -----------------------------------------------------------------------------
+# Vagrantfile — Jenkins + Docker + Terraform Lab VM
+# Inspired by devsecops-pipeline/Vagrantfile
+# VM IP  : 192.168.56.10
+# Apps   : Docker CE, Terraform
+# -----------------------------------------------------------------------------
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "jenkins-docker-vm"
+
+  # Static host-only IP so Jenkins is reachable at http://192.168.56.10:8080
+  config.vm.network "private_network", ip: "192.168.56.10"
+
+  # Forward Jenkins web UI (8080) and agent port (50000) to the host
+  config.vm.network "forwarded_port", guest: 8080, host: 8080, auto_correct: true
+  config.vm.network "forwarded_port", guest: 50000, host: 50000, auto_correct: true
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name   = "terraform-docker-jenkins-lab-vm"
+    vb.memory = "2048"
+    vb.cpus   = 2
+  end
+
+  config.vm.provision "shell", inline: <<-SHELL
+    set -euo pipefail
+    export DEBIAN_FRONTEND=noninteractive
+
+    echo "======================================================"
+    echo " Provisioning Jenkins Docker + Terraform VM"
+    echo "======================================================"
+
+    apt-get update -y
+    apt-get install -y ca-certificates curl gnupg lsb-release git jq unzip wget
+
+    # Install Docker CE
+    mkdir -p /etc/apt/keyrings
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+      | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+      https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" \
+      | tee /etc/apt/sources.list.d/docker.list > /dev/null
+    apt-get update -y
+    apt-get install -y docker-ce docker-cli containerd.io docker-buildx-plugin docker-compose-plugin || \
+      apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    systemctl enable docker
+    systemctl start docker
+    usermod -aG docker vagrant
+
+    # Install Terraform
+    wget -qO- https://apt.releases.hashicorp.com/gpg \
+      | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+    echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
+      https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
+      | tee /etc/apt/sources.list.d/hashicorp.list > /dev/null
+    apt-get update -y
+    apt-get install -y terraform
+
+    echo "======================================================"
+    echo " Provisioning complete!"
+    echo " Docker   : $(docker --version)"
+    echo " Terraform: $(terraform --version | head -n1)"
+    echo " Next     : vagrant ssh && cd /vagrant && terraform init && terraform apply -auto-approve"
+    echo "======================================================"
+  SHELL
+end
+

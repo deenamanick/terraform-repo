@@ -1,0 +1,12 @@
+# Copy this file to terraform.tfvars and adjust values as needed.
+
+# Fixed container name and standard Jenkins port 8080:
+container_name = "jenkins-server"
+external_port  = 8080
+agent_port     = 50000
+host_ip        = "127.0.0.1"
+
+# For Vagrant VM deployment (run inside VM or via SSH):
+# host_ip = "192.168.56.10"
+# docker_host = "ssh://vagrant@192.168.56.10"
+
