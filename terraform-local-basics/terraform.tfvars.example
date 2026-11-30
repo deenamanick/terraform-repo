@@ -1,0 +1,10 @@
+app_name        = "motor-x-api"
+environment     = "staging"
+app_port        = 9000
+enable_debug    = false
+allowed_regions = ["ap-south-1", "eu-west-1"]
+tags = {
+  Owner   = "DevOps-Lab"
+  Project = "Terraform-Basics"
+}
+
